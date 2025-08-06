@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Previsibilidade - Mercado Imobiliário</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .calculadora {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .secao {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #2a5298;
+        }
+
+        .secao h3 {
+            color: #2a5298;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+        }
+
+        .secao h3::before {
+            content: "📊";
+            margin-right: 10px;
+        }
+
+        .secao.custos h3::before { content: "💰"; }
+        .secao.metas h3::before { content: "🎯"; }
+        .secao.resultados h3::before { content: "📈"; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+        }
+
+        .input-prefix + input {
+            padding-left: 35px;
+        }
+
+        .botao-calcular {
+            background: linear-gradient(145deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .botao-calcular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .resultado-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+        }
+
+        .resultado-valor {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2a5298;
+            margin-bottom: 5px;
+        }
+
+        .resultado-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .destaque {
+            background: linear-gradient(145deg, #2a5298, #1e3c72);
+            color: white;
+            border-left: 4px solid #ffd700;
+        }
+
+        .destaque .resultado-valor {
+            color: #ffd700;
+        }
+
+        .destaque .resultado-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .modo-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .toggle-btn:first-child {
+            border-radius: 10px 0 0 10px;
+        }
+
+        .toggle-btn:last-child {
+            border-radius: 0 10px 10px 0;
+        }
+
+        .toggle-btn.active {
+            background: #2a5298;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .cenario-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+        }
+
+        .cenario-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .cenario-card.selected {
+            border-color: #2a5298;
+            background: #f8f9ff;
+        }
+
+        .cenario-header {
+            padding: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .cenario-body {
+            padding: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .calculadora {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de Previsibilidade</h1>
+        <p class="subtitle">Mercado Imobiliário - Planejamento de Investimento em Tráfego Pago</p>
+        
+        <div class="calculadora">
+            <!-- Seção de Custos -->
+            <div class="secao custos">
+                <h3>Como você quer definir os custos?</h3>
+                <div class="modo-toggle">
+                    <button class="toggle-btn active" onclick="alternarModoCustos('diretos')">Custos Diretos</button>
+                    <button class="toggle-btn" onclick="alternarModoCustos('conversao')">Por Taxa de Conversão</button>
+                </div>
+
+                <!-- Modo: Custos Diretos -->
+                <div id="custosDirectos">
+                    <div class="grid">
+                        <div class="campo">
+                            <label for="custoLead">Custo por Lead (CPL)</label>
+                            <div class="input-group">
+                                <span class="input-prefix">R$</span>
+                                <input type="number" id="custoLead" step="0.01" placeholder="0,00">
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="custoVisita">Custo por Visita (CPV)</label>
+                            <div class="input-group">
+                                <span class="input-prefix">R$</span>
+                                <input type="number" id="custoVisita" step="0.01" placeholder="0,00">
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="custoVenda">Custo por Venda (CPA)</label>
+                            <div class="input-group">
+                                <span class="input-prefix">R$</span>
+                                <input type="number" id="custoVenda" step="0.01" placeholder="0,00">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modo: Por Taxa de Conversão -->
+                <div id="custosPorConversao" class="hidden">
+                    <div class="campo" style="margin-bottom: 20px;">
+                        <label for="custoLeadBase">Custo por Lead Base (CPL)</label>
+                        <div class="input-group">
+                            <span class="input-prefix">R$</span>
+                            <input type="number" id="custoLeadBase" step="0.01" value="50" onchange="calcularCustosAutomatico()">
+                        </div>
+                        <small style="color: #666; margin-top: 5px; display: block;">Este será usado para calcular CPV e CPA automaticamente</small>
+                    </div>
+
+                    <h4 style="color: #2a5298; margin-bottom: 15px;">Escolha o Cenário de Conversão:</h4>
+                    
+                    <div class="grid">
+                        <div class="cenario-card" id="cenario-otimista" onclick="selecionarCenario('otimista')">
+                            <div class="cenario-header" style="background: #28a745; color: white;">
+                                📈 Cenário Otimista
+                            </div>
+                            <div class="cenario-body">
+                                <div><strong>Lead → Visita:</strong> 20%</div>
+                                <div><strong>Lead → Venda:</strong> 2%</div>
+                            </div>
+                        </div>
+
+                        <div class="cenario-card" id="cenario-realista" onclick="selecionarCenario('realista')">
+                            <div class="cenario-header" style="background: #ffc107; color: #212529;">
+                                📊 Cenário Realista
+                            </div>
+                            <div class="cenario-body">
+                                <div><strong>Lead → Visita:</strong> 10%</div>
+                                <div><strong>Lead → Venda:</strong> 1%</div>
+                            </div>
+                        </div>
+
+                        <div class="cenario-card" id="cenario-personalizado" onclick="selecionarCenario('personalizado')">
+                            <div class="cenario-header" style="background: #6f42c1; color: white;">
+                                ⚙️ Personalizado
+                            </div>
+                            <div class="cenario-body">
+                                <div>Defina suas próprias</div>
+                                <div>taxas de conversão</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="taxasPersonalizadas" class="hidden" style="margin-top: 20px;">
+                        <h4 style="color: #2a5298; margin-bottom: 15px;">Taxas Personalizadas:</h4>
+                        <div class="grid">
+                            <div class="campo">
+                                <label for="taxaLeadVisitaCustom">Taxa Lead → Visita (%)</label>
+                                <input type="number" id="taxaLeadVisitaCustom" step="0.1" placeholder="15" onchange="calcularCustosAutomatico()">
+                            </div>
+                            <div class="campo">
+                                <label for="taxaLeadVendaCustom">Taxa Lead → Venda (%)</label>
+                                <input type="number" id="taxaLeadVendaCustom" step="0.1" placeholder="1.5" onchange="calcularCustosAutomatico()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="custosCalculados" style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px; border-left: 4px solid #28a745;">
+                        <h4 style="color: #155724; margin-bottom: 10px;">📋 Custos Calculados:</h4>
+                        <div id="exibicaoCustos">Selecione um cenário para calcular os custos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção de Metas -->
+            <div class="secao metas">
+                <h3>Definir Meta do Mês</h3>
+                <div class="modo-toggle">
+                    <button class="toggle-btn active" onclick="alternarModoMeta('vendas')">Meta por Vendas</button>
+                    <button class="toggle-btn" onclick="alternarModoMeta('vgv')">Meta por VGV</button>
+                </div>
+
+                <!-- Modo: Meta por Vendas -->
+                <div id="modoVendas">
+                    <div class="grid">
+                        <div class="campo">
+                            <label for="metaVendas">Meta de Vendas (quantidade)</label>
+                            <input type="number" id="metaVendas" placeholder="Ex: 10">
+                        </div>
+                        <div class="campo">
+                            <label for="ticketMedio">Ticket Médio dos Imóveis</label>
+                            <div class="input-group">
+                                <span class="input-prefix">R$</span>
+                                <input type="number" id="ticketMedio" step="0.01" placeholder="450000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modo: Meta por VGV -->
+                <div id="modoVGV" class="hidden">
+                    <div class="grid">
+                        <div class="campo">
+                            <label for="metaVGV">Meta de VGV (Valor Geral de Vendas)</label>
+                            <div class="input-group">
+                                <span class="input-prefix">R$</span>
+                                <input type="number" id="metaVGV" step="0.01" placeholder="4500000">
+                            </div>
+                        </div>
+                        <div class="campo">
+                            <label for="ticketMedioVGV">Ticket Médio dos Imóveis</label>
+                            <div class="input-group">
+                                <span class="input-prefix">R$</span>
+                                <input type="number" id="ticketMedioVGV" step="0.01" placeholder="450000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="botao-calcular" onclick="calcular()">
+                🚀 Calcular Previsibilidade
+            </button>
+
+            <!-- Resultados -->
+            <div class="secao resultados">
+                <h3>Resultados da Previsibilidade</h3>
+                <div id="resultados">
+                    <div class="alert">Preencha os dados acima e clique em "Calcular Previsibilidade" para ver os resultados.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais simples
+        let modoCustos = 'diretos';
+        let modoMeta = 'vendas';
+        let cenarioSelecionado = '';
+        let taxasAtuais = { leadVisita: 0, leadVenda: 0 };
+
+        function alternarModoCustos(modo) {
+            modoCustos = modo;
+            
+            // Atualizar botões
+            document.querySelectorAll('.secao.custos .toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Mostrar/ocultar seções
+            if (modo === 'diretos') {
+                document.getElementById('custosDirectos').classList.remove('hidden');
+                document.getElementById('custosPorConversao').classList.add('hidden');
+            } else {
+                document.getElementById('custosDirectos').classList.add('hidden');
+                document.getElementById('custosPorConversao').classList.remove('hidden');
+            }
+        }
+
+        function alternarModoMeta(modo) {
+            modoMeta = modo;
+            
+            // Atualizar botões
+            document.querySelectorAll('.secao.metas .toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Mostrar/ocultar seções
+            if (modo === 'vendas') {
+                document.getElementById('modoVendas').classList.remove('hidden');
+                document.getElementById('modoVGV').classList.add('hidden');
+            } else {
+                document.getElementById('modoVendas').classList.add('hidden');
+                document.getElementById('modoVGV').classList.remove('hidden');
+            }
+        }
+
+        function selecionarCenario(cenario) {
+            cenarioSelecionado = cenario;
+            
+            // Remover seleção anterior
+            document.querySelectorAll('.cenario-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Adicionar seleção atual
+            document.getElementById('cenario-' + cenario).classList.add('selected');
+            
+            // Mostrar/ocultar campos personalizados
+            if (cenario === 'personalizado') {
+                document.getElementById('taxasPersonalizadas').classList.remove('hidden');
+            } else {
+                document.getElementById('taxasPersonalizadas').classList.add('hidden');
+            }
+            
+            // Definir taxas e calcular
+            if (cenario === 'otimista') {
+                taxasAtuais = { leadVisita: 20, leadVenda: 2 };
+            } else if (cenario === 'realista') {
+                taxasAtuais = { leadVisita: 10, leadVenda: 1 };
+            }
+            
+            calcularCustosAutomatico();
+        }
+
+        function calcularCustosAutomatico() {
+            if (modoCustos !== 'conversao') return;
+            
+            const custoLeadBase = parseFloat(document.getElementById('custoLeadBase').value) || 0;
+            
+            if (custoLeadBase <= 0) {
+                document.getElementById('exibicaoCustos').innerHTML = 'Digite o custo por lead base para calcular.';
+                return;
+            }
+            
+            let leadVisita, leadVenda;
+            
+            if (cenarioSelecionado === 'personalizado') {
+                leadVisita = parseFloat(document.getElementById('taxaLeadVisitaCustom').value) || 0;
+                leadVenda = parseFloat(document.getElementById('taxaLeadVendaCustom').value) || 0;
+            } else {
+                leadVisita = taxasAtuais.leadVisita;
+                leadVenda = taxasAtuais.leadVenda;
+            }
+            
+            if (leadVisita <= 0 || leadVenda <= 0) {
+                document.getElementById('exibicaoCustos').innerHTML = 'Selecione um cenário ou defina as taxas.';
+                return;
+            }
+            
+            // Calcular custos
+            const custoVisita = custoLeadBase / (leadVisita / 100);
+            const custoVenda = custoLeadBase / (leadVenda / 100);
+            const visitaVenda = (leadVenda / leadVisita) * 100;
+            
+            // Atualizar campos principais
+            document.getElementById('custoLead').value = custoLeadBase.toFixed(2);
+            document.getElementById('custoVisita').value = custoVisita.toFixed(2);
+            document.getElementById('custoVenda').value = custoVenda.toFixed(2);
+            
+            // Exibir resultados
+            document.getElementById('exibicaoCustos').innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                    <div><strong>CPL:</strong><br>${formatarMoeda(custoLeadBase)}</div>
+                    <div><strong>CPV:</strong><br>${formatarMoeda(custoVisita)}</div>
+                    <div><strong>CPA:</strong><br>${formatarMoeda(custoVenda)}</div>
+                </div>
+                <div style="margin-top: 15px; text-align: center; font-size: 0.9em; color: #666;">
+                    Lead→Visita: ${leadVisita}% | Visita→Venda: ${visitaVenda.toFixed(1)}% | Lead→Venda: ${leadVenda}%
+                </div>
+            `;
+        }
+
+        function calcular() {
+            // Obter custos
+            const custoLead = parseFloat(document.getElementById('custoLead').value) || 0;
+            const custoVisita = parseFloat(document.getElementById('custoVisita').value) || 0;
+            const custoVenda = parseFloat(document.getElementById('custoVenda').value) || 0;
+            
+            // Obter meta
+            let metaVendas, ticketMedio, vgv;
+            
+            if (modoMeta === 'vendas') {
+                metaVendas = parseFloat(document.getElementById('metaVendas').value) || 0;
+                ticketMedio = parseFloat(document.getElementById('ticketMedio').value) || 0;
+                vgv = metaVendas * ticketMedio;
+            } else {
+                vgv = parseFloat(document.getElementById('metaVGV').value) || 0;
+                ticketMedio = parseFloat(document.getElementById('ticketMedioVGV').value) || 0;
+                metaVendas = ticketMedio > 0 ? vgv / ticketMedio : 0;
+            }
+
+            // Validações
+            if (custoLead <= 0 || custoVisita <= 0 || custoVenda <= 0) {
+                document.getElementById('resultados').innerHTML = 
+                    '<div class="alert">❌ Por favor, defina todos os custos (CPL, CPV, CPA).</div>';
+                return;
+            }
+
+            if (metaVendas <= 0 || ticketMedio <= 0) {
+                document.getElementById('resultados').innerHTML = 
+                    '<div class="alert">❌ Por favor, defina sua meta de vendas e ticket médio.</div>';
+                return;
+            }
+
+            // Calcular investimento total
+            const investimentoTotal = metaVendas * custoVenda;
+
+            // Mostrar cenário usado
+            let infoCenario = '';
+            if (modoCustos === 'conversao' && cenarioSelecionado) {
+                const nomes = { 'otimista': 'Otimista', 'realista': 'Realista', 'personalizado': 'Personalizado' };
+                infoCenario = `
+                    <div class="alert" style="background: #e8f5e8; border-color: #28a745; color: #155724;">
+                        📊 <strong>Cenário utilizado:</strong> ${nomes[cenarioSelecionado]}
+                    </div>
+                `;
+            }
+
+            // Exibir resultados
+            document.getElementById('resultados').innerHTML = `
+                ${infoCenario}
+                <div class="grid">
+                    <div class="resultado-item destaque">
+                        <div class="resultado-valor">${formatarMoeda(investimentoTotal)}</div>
+                        <div class="resultado-label">💰 Investimento Total em Tráfego Pago</div>
+                    </div>
+                    <div class="resultado-item">
+                        <div class="resultado-valor">${formatarMoeda(custoLead)}</div>
+                        <div class="resultado-label">Custo por Lead (CPL)</div>
+                    </div>
+                    <div class="resultado-item">
+                        <div class="resultado-valor">${formatarMoeda(custoVisita)}</div>
+                        <div class="resultado-label">Custo por Visita (CPV)</div>
+                    </div>
+                    <div class="resultado-item">
+                        <div class="resultado-valor">${formatarMoeda(custoVenda)}</div>
+                        <div class="resultado-label">Custo por Venda (CPA)</div>
+                    </div>
+                    <div class="resultado-item destaque">
+                        <div class="resultado-valor">${formatarMoeda(vgv)}</div>
+                        <div class="resultado-label">🎯 VGV Projetado</div>
+                    </div>
+                    <div class="resultado-item">
+                        <div class="resultado-valor">${Math.round(metaVendas)}</div>
+                        <div class="resultado-label">Meta de Vendas</div>
+                    </div>
+                </div>
+                
+                <div class="alert">
+                    <strong>📊 Resumo:</strong> Para atingir ${Math.round(metaVendas)} vendas e um VGV de ${formatarMoeda(vgv)}, 
+                    você precisará investir <strong>${formatarMoeda(investimentoTotal)}</strong> em tráfego pago durante o mês.
+                </div>
+            `;
+        }
+
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(valor);
+        }
+    </script>
+</body>
+</html>
