@@ -252,13 +252,154 @@
             .grid {
                 grid-template-columns: 1fr;
             }
-            
+
             h1 {
                 font-size: 2em;
             }
-            
+
             .calculadora {
                 padding: 20px;
+            }
+        }
+
+        /* ===== Meta Ads Integration ===== */
+        .secao.meta-ads {
+            border-left-color: #1877f2;
+            background: #f0f6ff;
+        }
+
+        .secao.meta-ads h3 {
+            color: #1877f2;
+        }
+
+        .secao.meta-ads h3::before { content: "📱"; }
+
+        .meta-badge {
+            display: inline-block;
+            background: #1877f2;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.65em;
+            font-weight: 700;
+            margin-left: 10px;
+            vertical-align: middle;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-meta {
+            background: linear-gradient(145deg, #1877f2, #0d5ec9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(24, 119, 242, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn-meta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(24, 119, 242, 0.4);
+        }
+
+        .btn-meta:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-meta-verde {
+            background: linear-gradient(145deg, #42b72a, #36a420);
+            box-shadow: 0 4px 15px rgba(66, 183, 42, 0.3);
+        }
+
+        .btn-meta-verde:hover {
+            box-shadow: 0 6px 20px rgba(66, 183, 42, 0.4);
+        }
+
+        .meta-status {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.93em;
+            line-height: 1.5;
+        }
+
+        .meta-status-carregando {
+            background: #e8f0fe;
+            color: #1a56c4;
+            border: 1px solid #a8c4f5;
+        }
+
+        .meta-status-sucesso {
+            background: #e8f5e8;
+            color: #155724;
+            border: 1px solid #b3d9b7;
+        }
+
+        .meta-status-erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1b0b7;
+        }
+
+        .meta-help {
+            font-size: 0.83em;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        .meta-help code {
+            background: #e9ecef;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .meta-metricas-box {
+            margin-top: 12px;
+            padding: 12px;
+            background: #dbeafe;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            text-align: center;
+        }
+
+        .meta-metrica {
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .meta-metrica-valor {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #1877f2;
+        }
+
+        .meta-metrica-label {
+            font-size: 0.78em;
+            color: #555;
+            margin-top: 2px;
+        }
+
+        .meta-grid-connect {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: end;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .meta-grid-connect {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -269,6 +410,60 @@
         <p class="subtitle">Mercado Imobiliário - Planejamento de Investimento em Tráfego Pago</p>
         
         <div class="calculadora">
+            <!-- Seção de Integração Meta Ads -->
+            <div class="secao meta-ads">
+                <h3>Integração Meta Ads <span class="meta-badge">NOVO</span></h3>
+                <p style="color: #444; margin-bottom: 20px; font-size: 0.95em;">
+                    Conecte sua conta do Meta Ads para importar automaticamente o CPL e outras métricas reais das suas campanhas.
+                </p>
+
+                <div class="meta-grid-connect">
+                    <div class="campo">
+                        <label for="metaToken">Token de Acesso do Meta</label>
+                        <input type="password" id="metaToken" placeholder="Cole seu User Access Token aqui..." autocomplete="off">
+                        <div class="meta-help">
+                            Como obter: acesse <strong>Meta for Developers → Graph API Explorer</strong>, adicione a permissão
+                            <code>ads_read</code> e clique em <em>Generate Access Token</em>.
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn-meta" onclick="conectarMetaAds()" id="btnConectarMeta">
+                            🔗 Conectar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel pós-conexão -->
+                <div id="metaConectado" class="hidden" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #c9dcf7;">
+                    <div class="grid" style="grid-template-columns: 1fr 1fr auto; align-items: end;">
+                        <div class="campo">
+                            <label for="metaContaSelect">Conta de Anúncios</label>
+                            <select id="metaContaSelect">
+                                <option value="">Selecione uma conta...</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="metaDatePreset">Período</label>
+                            <select id="metaDatePreset">
+                                <option value="last_7d">Últimos 7 dias</option>
+                                <option value="last_30d" selected>Últimos 30 dias</option>
+                                <option value="this_month">Mês atual</option>
+                                <option value="last_month">Mês passado</option>
+                                <option value="last_90d">Últimos 90 dias</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button class="btn-meta btn-meta-verde" onclick="importarMetricas()">
+                                📥 Importar Métricas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status / Feedback -->
+                <div id="metaStatus" class="hidden meta-status"></div>
+            </div>
+
             <!-- Seção de Custos -->
             <div class="secao custos">
                 <h3>Como você quer definir os custos?</h3>
@@ -639,6 +834,168 @@
                 style: 'currency',
                 currency: 'BRL'
             }).format(valor);
+        }
+
+        // ===== Integração Meta Ads =====
+        const META_API = 'https://graph.facebook.com/v19.0';
+        let metaToken = '';
+
+        async function conectarMetaAds() {
+            const tokenInput = document.getElementById('metaToken');
+            const token = tokenInput.value.trim();
+            if (!token) {
+                mostrarStatusMeta('erro', '❌ Por favor, insira seu token de acesso do Meta.');
+                return;
+            }
+
+            const btn = document.getElementById('btnConectarMeta');
+            btn.disabled = true;
+            mostrarStatusMeta('carregando', '⏳ Conectando ao Meta Ads...');
+
+            try {
+                const resp = await fetch(
+                    `${META_API}/me/adaccounts?fields=id,name,currency,account_status&limit=50&access_token=${token}`
+                );
+                const data = await resp.json();
+
+                if (data.error) {
+                    mostrarStatusMeta('erro', `❌ ${data.error.message}`);
+                    btn.disabled = false;
+                    return;
+                }
+
+                metaToken = token;
+                const contas = data.data || [];
+
+                if (contas.length === 0) {
+                    mostrarStatusMeta('erro', '❌ Nenhuma conta de anúncios encontrada para este token.');
+                    btn.disabled = false;
+                    return;
+                }
+
+                const select = document.getElementById('metaContaSelect');
+                select.innerHTML = '<option value="">Selecione uma conta...</option>';
+                contas.forEach(conta => {
+                    const opt = document.createElement('option');
+                    opt.value = conta.id;
+                    opt.textContent = `${conta.name} (${conta.id})`;
+                    select.appendChild(opt);
+                });
+
+                document.getElementById('metaConectado').classList.remove('hidden');
+                mostrarStatusMeta('sucesso', `✅ Conectado! ${contas.length} conta(s) encontrada(s). Selecione uma conta e clique em "Importar Métricas".`);
+                btn.textContent = '✅ Conectado';
+            } catch (err) {
+                mostrarStatusMeta('erro', '❌ Erro de rede. Verifique sua conexão e tente novamente.');
+                btn.disabled = false;
+            }
+        }
+
+        async function importarMetricas() {
+            const accountId = document.getElementById('metaContaSelect').value;
+            const datePreset = document.getElementById('metaDatePreset').value;
+
+            if (!accountId) {
+                mostrarStatusMeta('erro', '❌ Selecione uma conta de anúncios.');
+                return;
+            }
+
+            mostrarStatusMeta('carregando', '⏳ Buscando métricas do Meta Ads...');
+
+            try {
+                const fields = 'spend,actions,clicks,impressions';
+                const url = `${META_API}/${accountId}/insights?fields=${fields}&date_preset=${datePreset}&level=account&access_token=${metaToken}`;
+                const resp = await fetch(url);
+                const data = await resp.json();
+
+                if (data.error) {
+                    mostrarStatusMeta('erro', `❌ ${data.error.message}`);
+                    return;
+                }
+
+                if (!data.data || data.data.length === 0) {
+                    mostrarStatusMeta('erro', '❌ Nenhum dado encontrado para o período selecionado. Tente outro período.');
+                    return;
+                }
+
+                const insights = data.data[0];
+                const gasto = parseFloat(insights.spend) || 0;
+                const cliques = parseInt(insights.clicks) || 0;
+                const impressoes = parseInt(insights.impressions) || 0;
+
+                // Somar leads de diferentes tipos de conversão
+                let leads = 0;
+                const tiposLead = ['lead', 'onsite_conversion.lead_grouped', 'offsite_conversion.fb_pixel_lead'];
+                if (insights.actions) {
+                    insights.actions.forEach(action => {
+                        if (tiposLead.includes(action.action_type)) {
+                            leads += parseInt(action.value) || 0;
+                        }
+                    });
+                }
+
+                const cpl = leads > 0 ? gasto / leads : 0;
+                const cpv = cliques > 0 ? gasto / cliques : 0;
+
+                // Preencher campos do calculador
+                if (cpl > 0) {
+                    document.getElementById('custoLead').value = cpl.toFixed(2);
+                    document.getElementById('custoLeadBase').value = cpl.toFixed(2);
+                }
+                if (cpv > 0) {
+                    document.getElementById('custoVisita').value = cpv.toFixed(2);
+                }
+
+                // Recalcular se estiver no modo de conversão
+                if (modoCustos === 'conversao') {
+                    calcularCustosAutomatico();
+                }
+
+                const labels = {
+                    last_7d: 'últimos 7 dias', last_30d: 'últimos 30 dias',
+                    this_month: 'mês atual', last_month: 'mês passado', last_90d: 'últimos 90 dias'
+                };
+
+                mostrarStatusMeta('sucesso', `
+                    ✅ Métricas importadas com sucesso (${labels[datePreset] || datePreset})!
+                    <div class="meta-metricas-box">
+                        <div class="meta-metrica">
+                            <div class="meta-metrica-valor">${formatarMoeda(gasto)}</div>
+                            <div class="meta-metrica-label">Investimento</div>
+                        </div>
+                        <div class="meta-metrica">
+                            <div class="meta-metrica-valor">${leads.toLocaleString('pt-BR')}</div>
+                            <div class="meta-metrica-label">Leads</div>
+                        </div>
+                        <div class="meta-metrica">
+                            <div class="meta-metrica-valor">${cliques.toLocaleString('pt-BR')}</div>
+                            <div class="meta-metrica-label">Cliques</div>
+                        </div>
+                        <div class="meta-metrica">
+                            <div class="meta-metrica-valor">${cpl > 0 ? formatarMoeda(cpl) : 'N/D'}</div>
+                            <div class="meta-metrica-label">CPL</div>
+                        </div>
+                        <div class="meta-metrica">
+                            <div class="meta-metrica-valor">${cpv > 0 ? formatarMoeda(cpv) : 'N/D'}</div>
+                            <div class="meta-metrica-label">CPV (cliques)</div>
+                        </div>
+                        <div class="meta-metrica">
+                            <div class="meta-metrica-valor">${impressoes.toLocaleString('pt-BR')}</div>
+                            <div class="meta-metrica-label">Impressões</div>
+                        </div>
+                    </div>
+                    ${leads === 0 ? '<div style="margin-top:8px;font-size:0.85em;color:#856404;">⚠️ Nenhum lead encontrado via API. Verifique se há conversões de lead configuradas no Meta Ads.</div>' : ''}
+                `);
+            } catch (err) {
+                mostrarStatusMeta('erro', '❌ Erro ao buscar métricas. Verifique sua conexão e tente novamente.');
+            }
+        }
+
+        function mostrarStatusMeta(tipo, mensagem) {
+            const el = document.getElementById('metaStatus');
+            el.className = `meta-status meta-status-${tipo}`;
+            el.innerHTML = mensagem;
+            el.classList.remove('hidden');
         }
     </script>
 </body>
